@@ -1,0 +1,55 @@
+name: Motion video demo (givemotion)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: motion-video-demo
+  cancel-in-progress: false
+jobs:
+  render-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg and Chinese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install givemotion (MIT)
+        run: |
+          npm install --no-save givemotion@0.1.8
+          npx givemotion install
+      - name: Check animated composition
+        run: npx givemotion check video/demo.html
+      - name: Render animated scenes
+        run: |
+          mkdir -p output
+          npx givemotion render video/demo.html -o output/demo-silent.mp4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install voice dependency
+        run: pip install edge-tts
+      - name: Generate narration
+        run: python scripts/generate_demo_voice.py
+      - name: Mix narration with animated video
+        run: |
+          ffmpeg -y -i output/demo-silent.mp4 -i output/demo-narration.mp3 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 128k -shortest -movflags +faststart output/demo-video.mp4
+          ffmpeg -y -ss 1 -i output/demo-video.mp4 -frames:v 1 output/demo-cover.png
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height -of json output/demo-video.mp4 > output/technical-check.json
+      - name: Upload actual MP4 demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: givemotion-animated-demo
+          path: |
+            output/demo-video.mp4
+            output/demo-cover.png
+            output/demo-narration.mp3
+            output/technical-check.json
+          retention-days: 7
