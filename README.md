@@ -1,48 +1,41 @@
 # Free AI Video Factory
 
-A phone-managed, GitHub Actions based video production starter. It creates three Chinese short-form videos per scheduled run, packages MP4 + cover + captions + copy, and can send drafts to Telegram for human review.
+手机管理、GitHub Actions 云端制作的中文短视频工厂。目标是每天最多准备 3 条人工审核草稿；质量优先，不合格时宁可少产出。
 
-## What is automated
-- Daily scheduled run (07:00 Japan time; GitHub Actions cron uses UTC).
-- Three distinct evergreen topic cards selected from `config/topics.json`.
-- Chinese narration using Edge TTS voices (no API key; requires internet and may change availability).
-- Original SVG visual cards rendered to video with FFmpeg, gentle motion, and subtitles.
-- Basic output checks and optional Telegram draft delivery.
-- GitHub Actions artifact backup.
+## 当前状态（重要）
 
-## Important limits
-- This is a free-first workflow, not an unlimited free cloud server. GitHub Actions has usage limits and scheduled jobs can be delayed.
-- Edge TTS is a no-key online service, not an offline model or guaranteed SLA.
-- This starter does not claim unlimited AI image generation. It creates original graphic visuals and can use optional user-supplied licensed images in later extensions.
-- Stock footage and AI image services may require accounts, keys, credits, or have licensing restrictions. No paid API is required by this starter.
-- Videos are drafts only. There is no automatic public posting.
+**旧版 SVG 卡片渲染器不是正式成片方案。** 它只能生成图形化讲解视频，不能满足真实 B-roll、多场景故事剪辑、自然旁白和背景音乐混音的要求。旧版定时生产已暂停，避免继续自动产生不符合标准的草稿。
 
-## Setup on Android
-1. Open this repository in GitHub.
-2. Go to **Settings → Secrets and variables → Actions**.
-3. Add repository secrets:
-   - `TELEGRAM_BOT_TOKEN` — your bot token
-   - `TELEGRAM_CHAT_ID` — your private chat ID
-   Never paste tokens into source files or chat.
-4. Run **Actions → Daily video factory → Run workflow** once to test. The schedule runs daily at 22:00 UTC (07:00 Japan time).
-5. Download the workflow artifact or review the Telegram drafts.
+新的制作标准与资源整合方案见 [docs/production-standard.md](docs/production-standard.md)。
 
-Telegram is optional. Without secrets, videos are still generated and saved as an artifact.
+## 新制作架构
 
-## Output
-Each run creates:
-- `output/video-01.mp4` … `video-03.mp4`
-- matching PNG covers
-- SRT captions
-- Markdown title / description / tags / source note
-- `manifest.json`
+- **HyperFrames**：主时间线，负责真实视频片段、图像、旁白、背景音乐、音效、字幕、转场和 MP4 渲染。
+- **FFmpeg / ffprobe**：转码、音量处理、封装和媒体质量检查。
+- **中文旁白**：按主题选择男女声；先试听验收，不合格不交付。
+- **素材资源**：优先真实动态 B-roll、档案影像和可核实授权素材；图片只作为补充。
+- **音乐**：独立背景音乐轨道，明确记录许可证和署名要求。
+- **Telegram**：可选的私人审核通知；不自动公开发布。
 
-## Content and rights
-The included topic cards are original explanatory scripts. If you add external images, music, or footage, record the source and license in the content package. Do not upload copyrighted material without permission.
+HyperFrames 官方项目：https://github.com/heygen-com/hyperframes
 
-## Local run
-Install Python 3.11+, FFmpeg, and the requirements, then run:
-```bash
-pip install -r requirements.txt
-python -m src.factory
-```
+## 内容制作原则
+
+1. 先确定受众和选题价值，再写故事结构。
+2. 开头 0–3 秒设置问题、冲突或具体结果。
+3. 逐句匹配镜头，不用静态图片拼接冒充真实视频。
+4. 声音至少包含清晰旁白和合规背景音乐；必要时增加音效。
+5. 完整检查画面、字幕、音轨、素材来源和许可证。
+6. 只有通过验收的成片才送交手机审核。
+
+## 免费与变现边界
+
+- GitHub Actions 是有限额的云端 CI，不是无限免费服务器。
+- Edge TTS 等免 API key 服务可能变化，不保证长期可用。
+- AI 图片/视频生成没有可承诺的无限免费额度。
+- 公共领域或 Creative Commons 素材仍需逐条核实具体文件的权利状态和署名条件。
+- 不承诺收入。先用持续发布和数据验证题材、留存、完播率与关注转化，再决定扩大哪个栏目。
+
+## 手机审核
+
+正式链路验收后，视频、封面、SRT 字幕、标题/简介、来源与许可证清单会一起交付。用户审核通过后自行发布。
