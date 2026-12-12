@@ -1,4 +1,1 @@
-edge-tts>=7.0.0
-CairoSVG>=2.7.1
-Pillow>=10.0.0
-requests>=2.31.0
+requests>=2.32.0\nedge-tts>=7.0.0\n
