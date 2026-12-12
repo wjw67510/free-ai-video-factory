@@ -92,7 +92,7 @@ async def main():
  music_asset=commons_search("ambient cinematic instrumental background music",media="audio")
  if not music_asset: raise RuntimeError("No appropriately licensed background music found")
  music_raw=WORK/"music.media"; music=WORK/"music.mp3"; download(music_asset["url"],music_raw)
- run(["ffmpeg","-y","-i",str(music_raw),"-t",f"{voice_dur:.2f}","-af","volume=0.12,afade=t=in:st=0:d=1.5,afade=t=out:st="+str(max(0,voice_dur-2)) +":d=2","-c:a","libmp3lame","-b:a","128k",str(music)])
+ run(["ffmpeg","-y","-i",str(music_raw),"-t",f"{voice_dur:.2f}","-af","volume=0.20,afade=t=in:st=0:d=1.5,afade=t=out:st="+str(max(0,voice_dur-2)) +":d=2","-c:a","libmp3lame","-b:a","128k",str(music)])
  # Voice and score are separate HyperFrames audio tracks; music is mixed low under speech.
  scene_dur=voice_dur/len(clips)
  html=['<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=1080,height=1920"><meta data-composition-id="money-story" data-width="1080" data-height="1920"><title>Money Story</title><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><style>*{margin:0;box-sizing:border-box}html,body,#stage{width:1080px;height:1920px;overflow:hidden;background:#050b17}.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.08) 35%,rgba(0,0,0,.8))}.caption{position:absolute;left:80px;right:80px;bottom:250px;color:#fff;font:700 64px/1.42 "Noto Sans CJK SC",sans-serif;text-shadow:0 3px 15px #000;text-align:center}.tag{position:absolute;top:140px;left:80px;padding:18px 30px;border-radius:40px;background:#f4b942;color:#111;font:700 32px "Noto Sans CJK SC",sans-serif}.progress{position:absolute;left:80px;right:80px;bottom:150px;height:8px;background:#ffffff55;border-radius:8px}.bar{height:8px;background:#f4b942;border-radius:8px;transform-origin:left}</style></head><body><div id="stage">']
@@ -103,7 +103,7 @@ async def main():
   html.append(f'<div id="overlay{i}" class="clip" data-start="{t:.3f}" data-duration="{d:.3f}" data-track-index="2"><div class="shade"></div><div class="tag">实用知识 · 钱与生活</div><div class="caption">{sentence}</div><div class="progress"><div id="bar{i}" class="bar"></div></div></div>')
   t+=d
  html.append(f'<audio id="voice" data-start="0" data-duration="{voice_dur:.3f}" data-track-index="3" src="{voice.name}"></audio>')
- html.append(f'<audio id="music" data-start="0" data-duration="{voice_dur:.3f}" data-track-index="4" data-volume="0.32" src="{music.name}"></audio>')
+ html.append(f'<audio id="music" data-start="0" data-duration="{voice_dur:.3f}" data-track-index="4" data-volume="1.0" src="{music.name}"></audio>')
  html.append('</div><script>const tl=gsap.timeline({paused:true});')
  for i,(_,_) in enumerate(STORY["script"]):
   html.append(f'tl.fromTo("#v{i}",{{scale:1.08,opacity:0}},{{scale:1,opacity:1,duration:.65}}, {sum([scene_dur for _ in range(i)]):.3f});')
