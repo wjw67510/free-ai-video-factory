@@ -1,1 +1,2 @@
-requests>=2.32.0\nedge-tts>=7.0.0\n
+requests>=2.32.0
+edge-tts>=7.0.0
