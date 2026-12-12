@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import quote
 import requests
 import edge_tts
+from scripts.scene_fallback import make_motion_clip
 
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT/"work"/"motion"
@@ -81,10 +82,16 @@ async def main():
  sources=[]; clips=[]
  for i,(_,key) in enumerate(STORY["script"]):
   asset=commons_search(SEARCH[key])
-  if not asset: raise RuntimeError(f"No appropriately licensed video found for shot: {key}")
-  raw=WORK/f"raw-{i}.media"; mp4=WORK/f"shot-{i}.mp4"; download(asset["url"],raw)
-  run(["ffmpeg","-y","-i",str(raw),"-t","7","-vf","scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=25,setsar=1","-an","-c:v","libx264","-preset","veryfast","-crf","24","-pix_fmt","yuv420p",str(mp4)])
-  clips.append(mp4); sources.append(asset)
+  mp4=WORK/f"shot-{i}.mp4"
+  if asset:
+   raw=WORK/f"raw-{i}.media"; download(asset["url"],raw)
+   run(["ffmpeg","-y","-i",str(raw),"-t","7","-vf","scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=25,setsar=1","-an","-c:v","libx264","-preset","veryfast","-crf","24","-pix_fmt","yuv420p",str(mp4)])
+   sources.append({**asset,"kind":"licensed_stock_video"})
+  else:
+   # No licensed clip found: generate an original animated scene instead of aborting.
+   fallback=make_motion_clip(key,mp4,7.0)
+   sources.append({"kind":fallback["kind"],"title":fallback["label"],"license":fallback["license"],"note":"Procedural motion graphics fallback; not AI-generated footage"})
+  clips.append(mp4)
  voice=WORK/"voice.mp3"
  script="。".join(x[0] for x in STORY["script"])
  await edge_tts.Communicate(script,"zh-CN-XiaoxiaoNeural",rate="+4%",volume="+0%").save(str(voice))
