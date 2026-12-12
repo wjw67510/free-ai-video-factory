@@ -108,7 +108,7 @@ async def main():
  # Produce a real MP4 directly with FFmpeg. This avoids fragile browser-timeline linting.
  scene_dur=voice_dur/len(clips)
  concat_file=WORK/"clips.txt"
- concat_file.write_text("".join("file '"+str(p.resolve())+"'\\n" for p in clips),encoding="utf-8")
+ concat_file.write_text("".join("file '"+str(p.resolve())+"'\n" for p in clips),encoding="utf-8")
  joined=WORK/"joined.mp4"
  run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat_file),"-c","copy",str(joined)])
  # Repeat the animated/stock sequence to cover the complete narration.
@@ -120,7 +120,7 @@ async def main():
  run(["ffmpeg","-y","-stream_loop","-1","-i",str(joined),"-i",str(voice),"-i",str(music),"-t",f"{voice_dur:.3f}","-vf",f"scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=25,setsar=1,{subtitle_filter}","-filter_complex",audio_filter,"-map","0:v:0","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","23","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",str(final)])
  shutil.copy(voice,OUT/"旁白.mp3")
  shutil.copy(music,OUT/"背景音乐.mp3")
- (OUT/"发布文案.md").write_text("# "+STORY["title"]+"\\n\\n"+STORY["hook"]+"\\n\\n先储蓄，再记录，再设消费上限。你每个月最难控制的是哪类支出？\\n\\n#存钱 #生活常识 #理财习惯\\n\\n素材来源与许可证见 sources.json。待人工审核，不自动发布。",encoding="utf-8")
+ (OUT/"发布文案.md").write_text("# "+STORY["title"]+"\n\n"+STORY["hook"]+"\n\n先储蓄，再记录，再设消费上限。你每个月最难控制的是哪类支出？\n\n#存钱 #生活常识 #理财习惯\n\n素材来源与许可证见 sources.json。待人工审核，不自动发布。",encoding="utf-8")
  (OUT/"sources.json").write_text(json.dumps({"footage":sources,"music":music_asset},ensure_ascii=False,indent=2),encoding="utf-8")
  probe=json.loads(run(["ffprobe","-v","error","-show_entries","format=duration,size:stream=codec_type","-of","json",str(final)]))
  stream_types=[x.get("codec_type") for x in probe.get("streams",[])]
