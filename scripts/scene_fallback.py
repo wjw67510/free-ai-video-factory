@@ -37,12 +37,11 @@ def make_motion_clip(key: str, out: Path, seconds: float=7.0):
     try:
         for n in range(frames):
             t=n/frames
-            base=Image.new("RGB",(W,H))
-            pix=base.load()
-            for y in range(H):
-                k=y/(H-1)
-                c=tuple(int(top[i]*(1-k)+bottom[i]*k) for i in range(3))
-                for x in range(W): pix[x,y]=c
+            ramp=np.linspace(0.0,1.0,H,dtype=np.float32)[:,None,None]
+            top_arr=np.asarray(top,dtype=np.float32)[None,None,:]
+            bottom_arr=np.asarray(bottom,dtype=np.float32)[None,None,:]
+            gradient=np.broadcast_to((top_arr*(1-ramp)+bottom_arr*ramp).astype(np.uint8),(H,W,3)).copy()
+            base=Image.fromarray(gradient,"RGB")
             d=ImageDraw.Draw(base,"RGBA")
             # Moving light bands, floating cards and orbiting coins provide visible motion.
             shift=int((t*W*1.4)%(W+220))-110
