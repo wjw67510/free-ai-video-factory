@@ -97,9 +97,14 @@ async def main():
  await edge_tts.Communicate(script,"zh-CN-XiaoxiaoNeural",rate="+4%",volume="+0%").save(str(voice))
  voice_dur=float(run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(voice)]))
  music_asset=commons_search("ambient cinematic instrumental background music",media="audio")
- if not music_asset: raise RuntimeError("No appropriately licensed background music found")
- music_raw=WORK/"music.media"; music=WORK/"music.mp3"; download(music_asset["url"],music_raw)
- run(["ffmpeg","-y","-i",str(music_raw),"-t",f"{voice_dur:.2f}","-af","volume=0.20,afade=t=in:st=0:d=1.5,afade=t=out:st="+str(max(0,voice_dur-2)) +":d=2","-c:a","libmp3lame","-b:a","128k",str(music)])
+ music=WORK/"music.mp3"
+ if music_asset:
+  music_raw=WORK/"music.media"; download(music_asset["url"],music_raw)
+  run(["ffmpeg","-y","-i",str(music_raw),"-t",f"{voice_dur:.2f}","-af","volume=0.20,afade=t=in:st=0:d=1.5,afade=t=out:st="+str(max(0,voice_dur-2)) +":d=2","-c:a","libmp3lame","-b:a","128k",str(music)])
+ else:
+  # Original low-volume ambient bed; not represented as a licensed commercial song.
+  run(["ffmpeg","-y","-f","lavfi","-i","sine=frequency=110:duration="+f"{voice_dur:.2f}","-f","lavfi","-i","sine=frequency=164.81:duration="+f"{voice_dur:.2f}","-filter_complex","[0:a]volume=0.035,lowpass=f=500[a0];[1:a]volume=0.018,lowpass=f=700[a1];[a0][a1]amix=inputs=2:duration=longest,afade=t=in:st=0:d=1.5,afade=t=out:st="+str(max(0,voice_dur-2))+":d=2[a]","-map","[a]","-c:a","libmp3lame","-b:a","128k",str(music)])
+  music_asset={"kind":"original_synthesized_ambient_bed","license":"Original generated audio","note":"Simple synthesized ambience; not a licensed music track"}
  # Voice and score are separate HyperFrames audio tracks; music is mixed low under speech.
  scene_dur=voice_dur/len(clips)
  html=['<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=1080,height=1920"><meta data-composition-id="money-story" data-width="1080" data-height="1920"><title>Money Story</title><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><style>*{margin:0;box-sizing:border-box}html,body,#stage{width:1080px;height:1920px;overflow:hidden;background:#050b17}.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.08) 35%,rgba(0,0,0,.8))}.caption{position:absolute;left:80px;right:80px;bottom:250px;color:#fff;font:700 64px/1.42 "Noto Sans CJK SC",sans-serif;text-shadow:0 3px 15px #000;text-align:center}.tag{position:absolute;top:140px;left:80px;padding:18px 30px;border-radius:40px;background:#f4b942;color:#111;font:700 32px "Noto Sans CJK SC",sans-serif}.progress{position:absolute;left:80px;right:80px;bottom:150px;height:8px;background:#ffffff55;border-radius:8px}.bar{height:8px;background:#f4b942;border-radius:8px;transform-origin:left}</style></head><body><div id="stage">']
