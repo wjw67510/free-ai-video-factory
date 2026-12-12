@@ -8,7 +8,7 @@ import edge_tts
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT/"work"/"motion"
 OUT=ROOT/"output"
-WORK.mkdir(parents=True,exist_ok=True); OUT.mkdir(parents=True,exist_ok=True)
+OUT.mkdir(parents=True,exist_ok=True)
 UA="FreeAIVideoFactory/1.0 (open-source educational video; contact via GitHub repository)"
 ALLOW=("CC0","Public domain","CC BY 4.0","CC BY-SA 4.0","CC BY 3.0","CC BY-SA 3.0","CC BY 2.5","CC BY-SA 2.5")
 
@@ -34,8 +34,8 @@ SEARCH={
  "budget":"calculator notebook budgeting desk video",
  "sunrise":"sunrise city skyline timelapse video"
 }
-def run(cmd):
- p=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+def run(cmd,cwd=None):
+ p=subprocess.run(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
  if p.returncode: raise RuntimeError(p.stderr[-1800:])
  return p.stdout.strip()
 def commons_search(term, media="video"):
@@ -75,7 +75,8 @@ def make_srt(lines,duration,path):
   out += [str(i),f"{stamp(cur)} --> {stamp(end)}",line,""]; cur=end
  path.write_text("\n".join(out),encoding="utf-8")
 async def main():
- shutil.rmtree(WORK,ignore_errors=True); WORK.mkdir(parents=True)
+ shutil.rmtree(WORK.parent,ignore_errors=True); WORK.parent.mkdir(parents=True,exist_ok=True)
+ run(["npx","--yes","hyperframes@0.10.36","init","motion","--example","blank","--resolution","portrait","--non-interactive","--skip-skills"],cwd=WORK.parent)
  shutil.rmtree(OUT,ignore_errors=True); OUT.mkdir(parents=True)
  sources=[]; clips=[]
  for i,(_,key) in enumerate(STORY["script"]):
