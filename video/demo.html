@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN" data-width="1080" data-height="1920" data-fps="30" data-duration="24">
+<head>
+<meta charset="utf-8">
+<style>
+:root{--bg:#071426;--ink:#f7fbff;--muted:#a9bfd6;--cyan:#48d9ee;--gold:#ffd166;--red:#ff667a;--green:#65e6b1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans CJK SC","Noto Sans",sans-serif;overflow:hidden}
+.scene{position:relative;width:1080px;height:1920px;overflow:hidden;padding:110px 82px;background:radial-gradient(circle at 80% 15%,#164a78 0,transparent 38%),linear-gradient(145deg,#071426,#102c4b 65%,#071426)}
+.eyebrow{font-size:30px;letter-spacing:.18em;color:var(--cyan);font-weight:700;text-transform:uppercase}
+h1{font-size:100px;line-height:1.22;letter-spacing:-.04em;margin:80px 0 32px;font-weight:900}
+h2{font-size:68px;line-height:1.25;margin:0 0 30px;font-weight:850}
+p{font-size:40px;line-height:1.55;color:var(--muted);margin:0}
+.accent{color:var(--gold)}
+.small{font-size:30px;color:var(--muted)}
+.glow{position:absolute;border-radius:50%;filter:blur(4px);opacity:.35}
+.gridbg{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#9bdfff 1px,transparent 1px),linear-gradient(90deg,#9bdfff 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+.panel{background:rgba(5,18,35,.65);border:1px solid rgba(151,220,255,.22);border-radius:34px;padding:38px}
+.bar{width:112px;border-radius:18px 18px 4px 4px;transform-origin:bottom;background:linear-gradient(180deg,var(--cyan),#2464a8);height:100%}
+.chart{height:430px;display:flex;align-items:end;gap:30px;padding:35px 24px 0;border-bottom:3px solid #8bb5d1;position:relative}
+.barwrap{height:100%;display:flex;align-items:end;flex:1}
+.labelrow{display:flex;justify-content:space-around;color:var(--muted);font-size:26px;margin-top:18px}
+.orbit{position:absolute;width:650px;height:650px;border:2px solid rgba(72,217,238,.28);border-radius:50%;left:210px;top:850px}
+.node{position:absolute;width:160px;height:160px;border-radius:36px;background:linear-gradient(145deg,#1b6388,#122d52);border:2px solid #63d9ef;display:grid;place-items:center;font-size:30px;text-align:center;box-shadow:0 0 45px #2ac8e855}
+.node.center{width:230px;height:230px;left:345px;top:1050px;border-radius:50%;font-size:38px;background:linear-gradient(145deg,#a15c20,#543c2c);border-color:var(--gold)}
+.node.n1{left:90px;top:900px}.node.n2{right:80px;top:900px}.node.n3{left:90px;top:1370px}.node.n4{right:80px;top:1370px}
+.flowline{position:absolute;height:5px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);transform-origin:left}
+.big-number{font-size:150px;font-weight:900;color:var(--gold);line-height:1}
+.pill{display:inline-block;padding:16px 28px;border-radius:999px;background:#1a4567;color:#b9f4ff;font-size:28px}
+.footer{position:absolute;left:82px;bottom:80px;font-size:24px;color:#7898b8;letter-spacing:.14em}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.7}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(35px,-55px)}}
+@keyframes scan{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+.scan{position:absolute;left:0;right:0;height:4px;top:0;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:scan 4s linear infinite}
+</style>
+</head>
+<body>
+<div data-sequence data-transition="push-left 0.45">
+<section class="scene" id="s1" data-duration="6">
+ <div class="gridbg"></div><div class="glow" style="width:620px;height:620px;background:#167eb4;right:-180px;top:240px;animation:drift 7s infinite"></div><div class="scan"></div>
+ <div class="eyebrow">历史与常识 · 01</div>
+ <h1 class="headline">看起来很<span class="accent">繁荣</span>，<br>就一定安全吗？</h1>
+ <p class="sub">历史反复提醒我们：<br>增长很亮眼，风险也可能正在累积。</p>
+ <div class="panel" style="position:absolute;left:82px;right:82px;bottom:270px">
+  <div class="small">表面指标 · 持续上升</div>
+  <div class="chart">
+   <div class="barwrap"><div class="bar b" style="height:28%"></div></div><div class="barwrap"><div class="bar b" style="height:42%"></div></div><div class="barwrap"><div class="bar b" style="height:58%"></div></div><div class="barwrap"><div class="bar b" style="height:73%"></div></div><div class="barwrap"><div class="bar b" style="height:94%"></div></div>
+  </div><div class="labelrow"><span>起步</span><span>扩张</span><span>高峰</span></div>
+ </div>
+ <div class="footer">FREE VIDEO LAB · MOTION STUDY</div>
+</section>
+<section class="scene" id="s2" data-duration="6">
+ <div class="gridbg"></div><div class="eyebrow">风险从哪里来 · 02</div>
+ <h2 class="headline">问题往往藏在<br><span style="color:var(--red)">单一支撑</span>里面</h2>
+ <p class="sub">收入、客户、供应链或资金来源，<br>如果过度集中，外部变化就会被放大。</p>
+ <div class="panel" style="position:absolute;left:82px;right:82px;top:760px;height:650px">
+  <div style="font-size:30px;color:var(--muted)">单一来源结构</div>
+  <div style="height:420px;display:grid;place-items:center;position:relative">
+   <div class="pulse" style="width:280px;height:280px;border-radius:50%;background:conic-gradient(var(--gold) 0 88%,#23435d 88%);display:grid;place-items:center">
+    <div style="width:205px;height:205px;border-radius:50%;background:#0b2038;display:grid;place-items:center;text-align:center;font-size:34px">主要来源<br><b style="font-size:52px;color:var(--gold)">88%</b></div>
+   </div>
+   <div style="position:absolute;right:20px;top:50px;color:var(--red);font-size:34px" class="warning">⚠ 集中风险</div>
+  </div>
+  <p style="font-size:32px">看似高效，实际缺少缓冲空间。</p>
+ </div>
+ <div class="panel" style="position:absolute;left:82px;right:82px;bottom:245px;border-color:#ff667a66">
+  <div style="font-size:30px;color:var(--red)">外部冲击</div><div style="font-size:50px;font-weight:800;margin-top:20px">一个环节出问题，整体都受影响。</div>
+ </div>
+ <div class="footer">FREE VIDEO LAB · MOTION STUDY</div>
+</section>
+<section class="scene" id="s3" data-duration="6">
+ <div class="gridbg"></div><div class="eyebrow">建立缓冲 · 03</div>
+ <h2 class="headline">把支撑点，<br>从一个变成<span class="accent">多个</span></h2>
+ <p class="sub">不是追求复杂，而是避免把所有希望<br>都放在同一条路上。</p>
+ <div class="orbit"></div>
+ <div class="node center">你的<br>安全垫</div>
+ <div class="node n1">第二收入</div><div class="node n2">备用储蓄</div><div class="node n3">可迁移技能</div><div class="node n4">替代方案</div>
+ <div class="panel" style="position:absolute;left:82px;right:82px;bottom:245px">
+  <div style="font-size:34px;color:var(--green);font-weight:800">分散风险，不是分散注意力</div>
+  <p style="font-size:31px;margin-top:18px">每增加一个可靠支撑，遇到变化时就多一份选择。</p>
+ </div>
+ <div class="footer">FREE VIDEO LAB · MOTION STUDY</div>
+</section>
+<section class="scene" id="s4" data-duration="6">
+ <div class="gridbg"></div><div class="glow" style="width:750px;height:750px;background:#1b927f;left:170px;top:500px;opacity:.22"></div>
+ <div class="eyebrow">记住这个规律 · 04</div>
+ <h1 class="headline" style="margin-top:150px">真正的安全感，<br>不是一直<span class="accent">顺风</span>。</h1>
+ <p class="sub">而是当环境改变时，<br>你仍然有余地调整方向。</p>
+ <div class="panel" style="position:absolute;left:82px;right:82px;bottom:400px;text-align:center">
+  <div class="big-number counter">3</div>
+  <div style="font-size:42px;font-weight:800;margin-top:18px">件值得长期坚持的事</div>
+  <div style="display:flex;justify-content:space-around;margin-top:40px;font-size:30px;color:var(--muted)"><span>留储备</span><span>多技能</span><span>常复盘</span></div>
+ </div>
+ <div class="pill" style="position:absolute;left:82px;bottom:230px">收藏这条提醒，定期检查自己的风险</div>
+ <div class="footer">FREE VIDEO LAB · MOTION STUDY</div>
+</section>
+</div>
+<script>
+gm.timeline('#s1')
+ .from('#s1 .headline',{y:130,opacity:0,filter:'blur(18px)',duration:.8,ease:'expo.out'},.25)
+ .from('#s1 .sub',{y:60,opacity:0,duration:.7},1.05)
+ .from('#s1 .b',{scaleY:0,transformOrigin:'bottom',duration:.9,stagger:.12,ease:'back.out(1.4)'},2.0);
+gm.timeline('#s2')
+ .from('#s2 .headline',{x:150,opacity:0,duration:.8,ease:'expo.out'},.2)
+ .from('#s2 .sub',{opacity:0,y:40,duration:.6},1)
+ .from('#s2 .pulse',{scale:.3,opacity:0,duration:1.1,ease:'back.out(1.6)'},2)
+ .from('#s2 .warning',{x:100,opacity:0,duration:.5},3.2);
+gm.timeline('#s3')
+ .from('#s3 .headline',{y:100,opacity:0,duration:.8,ease:'expo.out'},.2)
+ .from('#s3 .orbit',{scale:.4,opacity:0,duration:1.1},1.1)
+ .from('#s3 .node',{scale:0,opacity:0,stagger:.16,duration:.7,ease:'back.out(1.7)'},1.6)
+ .from('#s3 .panel',{y:90,opacity:0,duration:.7},3.5);
+gm.timeline('#s4')
+ .from('#s4 .headline',{scale:.65,opacity:0,duration:1,ease:'back.out(1.3)'},.25)
+ .from('#s4 .sub',{y:50,opacity:0,duration:.7},1.2)
+ .from('#s4 .panel',{y:120,opacity:0,duration:.8},2.1)
+ .from('#s4 .counter',{scale:0,opacity:0,duration:.8,ease:'elastic.out(1,.5)'},2.7);
+</script>
+</body></html>
