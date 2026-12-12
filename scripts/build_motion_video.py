@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import quote
 import requests
 import edge_tts
-from scripts.scene_fallback import make_motion_clip
+from scene_fallback import make_motion_clip
 
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT/"work"/"motion"
