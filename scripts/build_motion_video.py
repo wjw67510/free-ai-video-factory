@@ -46,7 +46,7 @@ def commons_search(term, media="video"):
    page=requests.get("https://mixkit.co/free-stock-video/",params={"q":term},headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"},timeout=30)
    page.raise_for_status()
    seen=set()
-   for match in re.finditer(r'https://assets\\.mixkit\\.co/videos/(\\d+)/(\\d+)-(\\d{3,4})\\.mp4',page.text):
+   for match in re.finditer(r'https://assets\.mixkit\.co/videos/(\d+)/(\d+)-(\d{3,4})\.mp4',page.text):
     vid=match.group(1)
     if vid in seen: continue
     seen.add(vid)
