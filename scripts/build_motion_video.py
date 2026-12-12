@@ -40,28 +40,52 @@ def run(cmd,cwd=None):
  if p.returncode: raise RuntimeError(p.stderr[-1800:])
  return p.stdout.strip()
 def commons_search(term, media="video"):
- q={"action":"query","format":"json","generator":"search","gsrsearch":term+" filemime:video/webm OR filemime:video/mp4 OR filemime:video/ogg" if media=="video" else term+" filemime:audio/mpeg OR filemime:audio/ogg","gsrnamespace":6,"gsrlimit":15,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1280}
- r=requests.get("https://commons.wikimedia.org/w/api.php",params=q,headers={"User-Agent":UA},timeout=35); r.raise_for_status()
- pages=r.json().get("query",{}).get("pages",{})
- for page in pages.values():
-  info=(page.get("imageinfo") or [{}])[0]; meta=info.get("extmetadata",{})
-  lic=re.sub("<[^>]+>","",meta.get("LicenseShortName",{}).get("value",""))
-  url=info.get("url","")
-  if url and any(x.lower() in lic.lower() for x in ALLOW):
-   return {"title":page.get("title",""),"url":url,"license":lic,
-           "artist":re.sub("<[^>]+>","",meta.get("Artist",{}).get("value","")),
-           "credit":re.sub("<[^>]+>","",meta.get("Credit",{}).get("value",""))}
+ # Prefer Mixkit free-stock footage: no API key and commercial-use Free licence.
+ if media=="video":
+  try:
+   page=requests.get("https://mixkit.co/free-stock-video/",params={"q":term},headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"},timeout=30)
+   page.raise_for_status()
+   seen=set()
+   for match in re.finditer(r'https://assets\\.mixkit\\.co/videos/(\\d+)/(\\d+)-(\\d{3,4})\\.mp4',page.text):
+    vid=match.group(1)
+    if vid in seen: continue
+    seen.add(vid)
+    preview=match.group(0)
+    return {"title":"Mixkit stock video "+vid,"url":f"https://assets.mixkit.co/videos/{vid}/{vid}-1080.mp4","fallback_url":preview,"license":"Mixkit Stock Video Free License","artist":"Mixkit contributor","credit":"Mixkit (credit appreciated, not required)","source":"Mixkit","page_url":page.url}
+  except Exception:
+   pass
+ # Commons fallback; verify the per-file licence before use.
+ q={"action":"query","format":"json","generator":"search","gsrsearch":term+" filetype:video","gsrnamespace":6,"gsrlimit":20,"prop":"imageinfo","iiprop":"url|extmetadata"}
+ try:
+  r=requests.get("https://commons.wikimedia.org/w/api.php",params=q,headers={"User-Agent":UA},timeout=35); r.raise_for_status()
+  for page in r.json().get("query",{}).get("pages",{}).values():
+   info=(page.get("imageinfo") or [{}])[0]; meta=info.get("extmetadata",{})
+   lic=re.sub("<[^>]+>","",meta.get("LicenseShortName",{}).get("value",""))
+   url=info.get("url","")
+   if url and any(x.lower() in lic.lower() for x in ALLOW):
+    return {"title":page.get("title",""),"url":url,"license":lic,"artist":re.sub("<[^>]+>","",meta.get("Artist",{}).get("value","")),"credit":re.sub("<[^>]+>","",meta.get("Credit",{}).get("value","")),"source":"Wikimedia Commons"}
+ except Exception:
+  pass
  return None
-def download(url,path):
- with requests.get(url,headers={"User-Agent":UA},stream=True,timeout=60) as r:
-  r.raise_for_status()
-  total=0
-  with open(path,"wb") as f:
-   for chunk in r.iter_content(1024*512):
-    if chunk:
-     total+=len(chunk)
-     if total>90*1024*1024: raise RuntimeError("source media exceeds 90MB cap")
-     f.write(chunk)
+def download(url,path,fallback_url=None):
+ urls=[url]+([fallback_url] if fallback_url else [])
+ last_error=None
+ for candidate in urls:
+  try:
+   with requests.get(candidate,headers={"User-Agent":UA},stream=True,timeout=60) as r:
+    r.raise_for_status()
+    total=0
+    with open(path,"wb") as f:
+     for chunk in r.iter_content(1024*512):
+      if chunk:
+       total+=len(chunk)
+       if total>90*1024*1024: raise RuntimeError("source media exceeds 90MB cap")
+       f.write(chunk)
+   return
+  except Exception as exc:
+   last_error=exc
+   Path(path).unlink(missing_ok=True)
+ if last_error: raise last_error
 def stamp(t):
  ms=int(t*1000); h,ms=divmod(ms,3600000); m,ms=divmod(ms,60000); s,ms=divmod(ms,1000)
  return f"{h:02}:{m:02}:{s:02},{ms:03}"
@@ -84,7 +108,7 @@ async def main():
   asset=commons_search(SEARCH[key])
   mp4=WORK/f"shot-{i}.mp4"
   if asset:
-   raw=WORK/f"raw-{i}.media"; download(asset["url"],raw)
+   raw=WORK/f"raw-{i}.media"; download(asset["url"],raw,asset.get("fallback_url"))
    run(["ffmpeg","-y","-i",str(raw),"-t","7","-vf","scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=25,setsar=1","-an","-c:v","libx264","-preset","veryfast","-crf","24","-pix_fmt","yuv420p",str(mp4)])
    sources.append({**asset,"kind":"licensed_stock_video"})
   else:
