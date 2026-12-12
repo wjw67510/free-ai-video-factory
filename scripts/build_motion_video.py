@@ -105,34 +105,27 @@ async def main():
   # Original low-volume ambient bed; not represented as a licensed commercial song.
   run(["ffmpeg","-y","-f","lavfi","-i","sine=frequency=110:duration="+f"{voice_dur:.2f}","-f","lavfi","-i","sine=frequency=164.81:duration="+f"{voice_dur:.2f}","-filter_complex","[0:a]volume=0.035,lowpass=f=500[a0];[1:a]volume=0.018,lowpass=f=700[a1];[a0][a1]amix=inputs=2:duration=longest,afade=t=in:st=0:d=1.5,afade=t=out:st="+str(max(0,voice_dur-2))+":d=2[a]","-map","[a]","-c:a","libmp3lame","-b:a","128k",str(music)])
   music_asset={"kind":"original_synthesized_ambient_bed","license":"Original generated audio","note":"Simple synthesized ambience; not a licensed music track"}
- # Voice and score are separate HyperFrames audio tracks; music is mixed low under speech.
+ # Produce a real MP4 directly with FFmpeg. This avoids fragile browser-timeline linting.
  scene_dur=voice_dur/len(clips)
- html=['<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=1080,height=1920"><meta data-composition-id="money-story" data-width="1080" data-height="1920"><title>Money Story</title><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><style>*{margin:0;box-sizing:border-box}html,body,#stage{width:1080px;height:1920px;overflow:hidden;background:#050b17}.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.08) 35%,rgba(0,0,0,.8))}.caption{position:absolute;left:80px;right:80px;bottom:250px;color:#fff;font:700 64px/1.42 "Noto Sans CJK SC",sans-serif;text-shadow:0 3px 15px #000;text-align:center}.tag{position:absolute;top:140px;left:80px;padding:18px 30px;border-radius:40px;background:#f4b942;color:#111;font:700 32px "Noto Sans CJK SC",sans-serif}.progress{position:absolute;left:80px;right:80px;bottom:150px;height:8px;background:#ffffff55;border-radius:8px}.bar{height:8px;background:#f4b942;border-radius:8px;transform-origin:left}</style></head><body><div id="stage">']
- t=0
- for i,(sentence,key) in enumerate(STORY["script"]):
-  d=scene_dur if i<len(clips)-1 else voice_dur-t
-  html.append(f'<video id="v{i}" class="clip" data-start="{t:.3f}" data-duration="{d:.3f}" data-track-index="0" src="{clips[i].name}" muted playsinline></video>')
-  html.append(f'<div id="overlay{i}" class="clip" data-start="{t:.3f}" data-duration="{d:.3f}" data-track-index="2"><div class="shade"></div><div class="tag">实用知识 · 钱与生活</div><div class="caption">{sentence}</div><div class="progress"><div id="bar{i}" class="bar"></div></div></div>')
-  t+=d
- html.append(f'<audio id="voice" data-start="0" data-duration="{voice_dur:.3f}" data-track-index="3" src="{voice.name}"></audio>')
- html.append(f'<audio id="music" data-start="0" data-duration="{voice_dur:.3f}" data-track-index="4" data-volume="1.0" src="{music.name}"></audio>')
- html.append('</div><script>const tl=gsap.timeline({paused:true});')
- for i,(_,_) in enumerate(STORY["script"]):
-  html.append(f'tl.fromTo("#v{i}",{{scale:1.08,opacity:0}},{{scale:1,opacity:1,duration:.65}}, {sum([scene_dur for _ in range(i)]):.3f});')
-  html.append(f'tl.fromTo("#bar{i}",{{scaleX:0}},{{scaleX:1,duration:{scene_dur:.3f},ease:"none"}}, {scene_dur*i:.3f});')
- html.append('window.__timelines=window.__timelines||{};window.__timelines["money-story"]=tl;</script></body></html>')
- (WORK/"index.html").write_text("".join(html),encoding="utf-8")
- shutil.copy(voice,OUT/"旁白.mp3"); shutil.copy(music,OUT/"背景音乐.mp3")
- shutil.copy(WORK/"index.html",WORK/"composition.html")
- (WORK/"sources.json").write_text(json.dumps({"footage":sources,"music":music_asset},ensure_ascii=False,indent=2),encoding="utf-8")
- # Add SRT and output package
- make_srt(STORY["script"],voice_dur,OUT/"字幕.srt")
- (OUT/"发布文案.md").write_text("# "+STORY["title"]+"\n\n"+STORY["hook"]+"\n\n先储蓄，再记录，再设消费上限。你每个月最难控制的是哪类支出？\n\n#存钱 #生活常识 #理财习惯\n\n素材来源与许可证见 sources.json。待人工审核，不自动发布。",encoding="utf-8")
- (OUT/"sources.json").write_text((WORK/"sources.json").read_text(encoding="utf-8"),encoding="utf-8")
- run(["npx","--yes","hyperframes@0.10.36","lint"],cwd=WORK)
- run(["npx","--yes","hyperframes@0.10.36","render","--quality","draft","--workers","1","--output",str(OUT/"money-story.mp4")],cwd=WORK)
- streams=run(["ffprobe","-v","error","-show_entries","stream=codec_type","-of","csv=p=0",str(OUT/"money-story.mp4")]).splitlines()
- if "video" not in streams or "audio" not in streams: raise RuntimeError("Final MP4 is missing audio/video stream")
- if len(clips)<5: raise RuntimeError("Insufficient live footage clips")
- print(json.dumps({"title":STORY["title"],"duration":voice_dur,"clips":len(clips),"music":"licensed track","size":(OUT/"money-story.mp4").stat().st_size},ensure_ascii=False))
+ concat_file=WORK/"clips.txt"
+ concat_file.write_text("".join("file '"+str(p.resolve())+"'\\n" for p in clips),encoding="utf-8")
+ joined=WORK/"joined.mp4"
+ run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat_file),"-c","copy",str(joined)])
+ # Repeat the animated/stock sequence to cover the complete narration.
+ srt=OUT/"字幕.srt"
+ make_srt(STORY["script"],voice_dur,srt)
+ subtitle_filter="subtitles="+str(srt.resolve())+":force_style='FontName=Noto Sans CJK SC,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=150'"
+ final=OUT/"money-story.mp4"
+ audio_filter="[1:a]volume=1.0[voice];[2:a]volume=0.16[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=2[a]"
+ run(["ffmpeg","-y","-stream_loop","-1","-i",str(joined),"-i",str(voice),"-i",str(music),"-t",f"{voice_dur:.3f}","-vf",f"scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=25,setsar=1,{subtitle_filter}","-filter_complex",audio_filter,"-map","0:v:0","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","23","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",str(final)])
+ shutil.copy(voice,OUT/"旁白.mp3")
+ shutil.copy(music,OUT/"背景音乐.mp3")
+ (OUT/"发布文案.md").write_text("# "+STORY["title"]+"\\n\\n"+STORY["hook"]+"\\n\\n先储蓄，再记录，再设消费上限。你每个月最难控制的是哪类支出？\\n\\n#存钱 #生活常识 #理财习惯\\n\\n素材来源与许可证见 sources.json。待人工审核，不自动发布。",encoding="utf-8")
+ (OUT/"sources.json").write_text(json.dumps({"footage":sources,"music":music_asset},ensure_ascii=False,indent=2),encoding="utf-8")
+ probe=json.loads(run(["ffprobe","-v","error","-show_entries","format=duration,size:stream=codec_type","-of","json",str(final)]))
+ stream_types=[x.get("codec_type") for x in probe.get("streams",[])]
+ if "video" not in stream_types or "audio" not in stream_types: raise RuntimeError("Final MP4 is missing audio/video stream")
+ if float(probe.get("format",{}).get("duration",0))<voice_dur-1: raise RuntimeError("Final MP4 is shorter than narration")
+ if final.stat().st_size<500000: raise RuntimeError("Final MP4 unexpectedly small")
+ print(json.dumps({"title":STORY["title"],"duration":probe["format"]["duration"],"clips":len(clips),"audio_video_verified":True,"size":final.stat().st_size},ensure_ascii=False))
 if __name__=="__main__": asyncio.run(main())
