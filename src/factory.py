@@ -38,27 +38,39 @@ def choose_topics() -> list[dict]:
     ordered = topics[start:] + topics[:start]
     return ordered[:3]
 
+def svg_lines(text: str, limit: int, x: int, y: int, size: int, color: str, weight: str = "normal") -> str:
+    import html
+    clean = html.escape(text)
+    lines = []
+    while clean:
+        lines.append(clean[:limit])
+        clean = clean[limit:]
+    return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{weight}" font-family="Noto Sans CJK SC, sans-serif">' + "".join(
+        f'<tspan x="{x}" dy="{0 if i == 0 else size * 1.35}">{line}</tspan>' for i, line in enumerate(lines[:4])
+    ) + '</text>'
+
 def make_svg(topic: dict, index: int) -> str:
-    title = topic["title"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    category = topic["category"].replace("&", "&amp;")
-    hook = topic["hook"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    takeaway = topic["takeaway"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    import html
+    category = html.escape(topic["category"])
+    title = svg_lines(topic["title"], 13, 78, 430, 66, "#ffffff", "bold")
+    hook = svg_lines(topic["hook"], 19, 125, 690, 38, "#e5e7eb")
+    takeaway = svg_lines(topic["takeaway"], 25, 125, 1530, 34, "#ffffff")
     palettes = [
         ("#101827", "#2563eb", "#38bdf8"),
         ("#21152f", "#9333ea", "#f0abfc"),
         ("#14251f", "#0f766e", "#6ee7b7"),
     ]
     bg, accent, glow = palettes[index % len(palettes)]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 1080 1920">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{bg}"/><stop offset="1" stop-color="{accent}"/></linearGradient><radialGradient id="r"><stop stop-color="{glow}" stop-opacity=".45"/><stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient></defs>
     <rect width="1080" height="1920" fill="url(#g)"/><circle cx="850" cy="420" r="520" fill="url(#r)"/><circle cx="130" cy="1550" r="600" fill="url(#r)"/>
-    <rect x="76" y="130" width="250" height="66" rx="33" fill="{glow}" opacity=".2"/><text x="110" y="175" fill="#ffffff" font-size="34" font-family="Noto Sans CJK SC, sans-serif">{category}</text>
-    <text x="78" y="500" fill="#ffffff" font-size="72" font-weight="bold" font-family="Noto Sans CJK SC, sans-serif">{title}</text>
-    <rect x="78" y="650" width="12" height="300" rx="6" fill="{glow}"/>
-    <text x="125" y="720" fill="#e5e7eb" font-size="46" font-family="Noto Sans CJK SC, sans-serif">{hook}</text>
-    <rect x="78" y="1350" width="924" height="300" rx="36" fill="#000000" opacity=".28"/>
-    <text x="125" y="1440" fill="{glow}" font-size="38" font-weight="bold" font-family="Noto Sans CJK SC, sans-serif">记住这一点</text>
-    <text x="125" y="1530" fill="#ffffff" font-size="42" font-family="Noto Sans CJK SC, sans-serif">{takeaway}</text>
+    <rect x="76" y="130" width="300" height="66" rx="33" fill="{glow}" opacity=".2"/><text x="110" y="175" fill="#ffffff" font-size="34" font-family="Noto Sans CJK SC, sans-serif">{category}</text>
+    {title}
+    <rect x="78" y="610" width="12" height="340" rx="6" fill="{glow}"/>
+    {hook}
+    <rect x="78" y="1320" width="924" height="330" rx="36" fill="#000000" opacity=".28"/>
+    <text x="125" y="1425" fill="{glow}" font-size="36" font-weight="bold" font-family="Noto Sans CJK SC, sans-serif">记住这一点</text>
+    {takeaway}
     <text x="78" y="1810" fill="#d1d5db" font-size="28" font-family="sans-serif">FREE AI VIDEO FACTORY  ·  DRAFT</text>
     </svg>"""
 
@@ -118,7 +130,7 @@ async def build_one(topic: dict, index: int) -> dict:
     duration = probe_duration(audio)
     timed_srt(topic["script"], duration, srt)
     # A slow zoom creates subtle motion while keeping the layout legible.
-    subtitle_filter = f"subtitles={srt.as_posix()}:force_style='FontName=Noto Sans CJK SC,FontSize=18,Outline=2,Shadow=1,Alignment=2,MarginV=170'"
+    subtitle_filter = f"subtitles={srt.as_posix()}:force_style='FontName=Noto Sans CJK SC,FontSize=10,Outline=1,Shadow=0,Alignment=2,MarginV=110'"
     run([
         "ffmpeg", "-y", "-loop", "1", "-i", str(cover), "-i", str(audio),
         "-vf", f"scale=1200:2134,zoompan=z='min(zoom+0.0005,1.08)':d=1:s=1080x1920:fps=25,{subtitle_filter},format=yuv420p",
