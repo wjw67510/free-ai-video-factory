@@ -6,7 +6,7 @@
 
 **旧版 SVG 卡片渲染器不是正式成片方案。** 它只能生成图形化讲解视频，不能满足真实 B-roll、多场景故事剪辑、自然旁白和背景音乐混音的要求。旧版定时生产已暂停，避免继续自动产生不符合标准的草稿。
 
-新的制作标准与资源整合方案见 [docs/production-standard.md](docs/production-standard.md)。
+新的制作标准见 [docs/production-standard.md](docs/production-standard.md)；已核查开源项目的借鉴与许可证整合记录见 [docs/open-source-adoption.md](docs/open-source-adoption.md)。
 
 ## 新制作架构
 
