@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build_motion_video.py"
+      - "scripts/scene_fallback.py"
       - ".github/workflows/motion-video.yml"
       - "requirements.txt"
   workflow_dispatch:
@@ -26,22 +27,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-cjk
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22.20.0"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install Python dependencies
         run: pip install -r requirements.txt
-      - name: Verify HyperFrames runtime
-        run: |
-          npx --yes hyperframes@0.10.36 --version
-          npx --yes hyperframes@0.10.36 browser ensure
-          npx --yes hyperframes@0.10.36 doctor
-      - name: Produce real-footage video with voice and music
+      - name: Produce video with licensed stock footage and narration
         run: python scripts/build_motion_video.py
       - name: Upload finished video package
         if: success()
