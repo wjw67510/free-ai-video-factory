@@ -1,0 +1,53 @@
+name: Motion video production
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_motion_video.py"
+      - ".github/workflows/motion-video.yml"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motion-video-production
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Verify HyperFrames runtime
+        run: |
+          npx --yes hyperframes@0.10.36 --version
+          npx --yes hyperframes@0.10.36 browser ensure
+          npx --yes hyperframes@0.10.36 doctor
+      - name: Produce real-footage video with voice and music
+        run: python scripts/build_motion_video.py
+      - name: Upload finished video package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-video-delivery
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
