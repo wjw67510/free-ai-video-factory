@@ -1,0 +1,45 @@
+name: AI Command Center - Video Factory
+run-name: AI Command Center task ${{ github.event.client_payload.task_id || github.run_id }}
+
+on:
+  repository_dispatch:
+    types: [ai-command-center-task]
+  workflow_dispatch:
+    inputs:
+      task_goal:
+        description: "Describe the internal video-factory outcome to work on"
+        required: true
+        type: string
+      mode:
+        description: "Run a bounded internal local AI agent task"
+        required: true
+        type: choice
+        options:
+          - ai-agent
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  execute-routed-task:
+    if: github.event_name == 'repository_dispatch' && github.event.client_payload.source_repository == 'wjw67510/ai-command-center' && github.event.client_payload.task_goal != '' && github.event.client_payload.task_id != ''
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@15ccbbfe3697e364dd34d33bc4dd24307dcb5f64
+    with:
+      mode: ai-agent
+      task_goal: ${{ github.event.client_payload.task_goal }}
+      task_domain: ${{ github.event.client_payload.task_domain || 'video_audio' }}
+      deliverable_format: ${{ github.event.client_payload.deliverable_format || 'video-project-report' }}
+      task_id: ${{ github.event.client_payload.task_id }}
+      parent_task_id: ${{ github.event.client_payload.parent_task_id }}
+      department_id: ${{ github.event.client_payload.department_id }}
+      idempotency_key: ${{ github.event.client_payload.idempotency_key }}
+
+  manual-agent:
+    if: github.event_name == 'workflow_dispatch'
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@15ccbbfe3697e364dd34d33bc4dd24307dcb5f64
+    with:
+      mode: ${{ inputs.mode }}
+      task_goal: ${{ inputs.task_goal }}
+      task_domain: video_audio
+      deliverable_format: video-project-report
