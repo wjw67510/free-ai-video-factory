@@ -11,11 +11,10 @@ on:
         required: true
         type: string
       mode:
-        description: "Run tests or the free local AI agent"
+        description: "Run a bounded internal local AI agent task"
         required: true
         type: choice
         options:
-          - tests
           - ai-agent
 
 permissions:
